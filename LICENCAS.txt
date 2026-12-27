@@ -1,0 +1,4 @@
+Bibliotecas usadas
+- three.js (MIT): github.com/mrdoob/three.js
+- PeerJS (MIT): github.com/peers/peerjs
+- Fontes Lilita One e Nunito (SIL Open Font License 1.1)
