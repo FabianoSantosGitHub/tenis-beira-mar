@@ -151,7 +151,7 @@ dl{display:grid;grid-template-columns:1fr 60px 80px;gap:5px 8px;margin:0 0 14px}
 const PC=matchMedia('(hover:hover) and (pointer:fine)').matches,BATA=PC?'Bata!':'Deslize!',$=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),bg=document.createElement('canvas');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=()=>Math.random()+Math.random()-1;
 const HW=4.115,HD=5.485,BL=11.885,SL=6.4,NET=.95;
-const LV=[{n:'Iniciante',q:.6,v:3.5,p:.86,e:.2,w:.42,r:.012,c:.16},{n:'Clube',q:.76,v:4.4,p:1,e:.13,w:.3,r:.02,c:.3},{n:'Profissional',q:.88,v:5.3,p:1.1,e:.075,w:.205,r:.03,c:.42}];
+const LV=[{n:'Iniciante',q:.6,v:3.5,p:.86,e:.2,w:.52,r:.012,c:.16},{n:'Clube',q:.76,v:4.4,p:1,e:.13,w:.36,r:.02,c:.3},{n:'Profissional',q:.88,v:5.3,p:1.1,e:.075,w:.235,r:.03,c:.42}];
 const RV=[
  {n:'Completo',d:'Faz de tudo um pouco. Bom para começar.',v:1,p:1,e:1,aim:1,y:12.9,sv:0,sh:['#f6c02c','#d2981a'],rk:2,nv:[{},{v:1.06,p:1.03,e:.75},{v:1.05,p:1.02,e:.85}],ft:['camiseta','#23324a','faixa','#e4483a']},
  {n:'Muralha',d:'Devolve quase tudo, mas ataca pouco. Tire do fundo com curtinhas e suba à rede.',v:1.08,p:.9,e:.55,aim:.5,y:13.8,sv:-.12,sh:['#8e5bb5','#6d4191'],rk:1,ft:['polo','#f1ece2','nada','#8e5bb5']},
@@ -348,7 +348,7 @@ const inCourt=(x,y,s)=>Math.abs(x)<=HW+.06&&s*y>0&&s*y<=BL+.08;
 const inBox=(x,y,s)=>s*y>0&&s*y<=SL+.08&&x*box>=-.06&&x*box<=HW+.06;
 let planN=0;
 function makePlan(i){ // i = quem vai receber
-  const p=P[i],s=p.s,b={...B},v=human(i)?6.35*me('v',i)*(NT?1:1+ritmo(base())*.45):lvl().v;let n=bn,best=null,bc=1e9,ok=true;
+  const p=P[i],s=p.s,b={...B},v=human(i)?6.8*me('v',i)*(NT?1:1+ritmo(base())*.45):lvl().v;let n=bn,best=null,bc=1e9,ok=true;
   for(let t=.02;t<4;t+=.02){
     if(step(b,.02)){n++;if(n===1&&!(isServe?inBox:inCourt)(b.x,b.y,s))ok=false;if(n>1)break}
     if(s*b.y<.7||s*b.y>17)continue;
@@ -415,7 +415,7 @@ function tick(d){
   if(NT&&!NT.host)return NT.tick(d);
   T+=d;tm+=d;
   P.forEach((p,i)=>{
-    const v=human(i)?6.35*me('v',i)*(NT?1:1+ritmo(base())*.45):lvl().v;let tx=p.x,ty=p.y;
+    const v=human(i)?6.8*me('v',i)*(NT?1:1+ritmo(base())*.45):lvl().v;let tx=p.x,ty=p.y;
     if(st==='play'){if(plan&&plan.i===i){tx=plan.sx;ty=plan.sy}else if(last===i&&p.sw>.3){tx=clamp(B.vx*.12,-1,1);ty=p.s*(human(i)?(Math.abs(p.y)<5?4:12.9):Math.abs(p.y)<5?3.4:yr());if(human(i)&&hm(i))[tx,ty]=hm(i)}}
     else if(st==='serve'&&human(i)&&srv!==i&&hm(i))[tx,ty]=hm(i);
     if(st==='play'&&last!==i&&P[last].sw<(B.fogo?.55:.22)){tx=p.x;ty=p.y}
@@ -433,7 +433,7 @@ function tick(d){
       else if(!(NT&&plan&&plan.ok&&plan.i===1&&plan.t-T>-.45))point(last,isServe?'Ace!':'Ponto direto!')}
     if(st==='play'&&plan&&plan.ok){const i=plan.i,p=P[i],tc=plan.t-T;
       if(human(i)){
-        if(swing&&tc<=0){const off=Math.hypot(plan.sx-p.x,plan.sy-p.y);if(off<1){const w=swing;if(!i){hint++;say(nota(w),.6)}else if(tc<-.03)Object.assign(B,{x:plan.x,y:plan.y,z:plan.z});hit(i,w.aim,w.dep,w.shot||shot,w.q*(1-off*.3))}else{swing=null}}
+        if(swing&&tc<=0){const off=Math.hypot(plan.sx-p.x,plan.sy-p.y);if(off<1){const w=swing;if(!i){hint++;say(nota(w),.6)}else if(tc<-.03)Object.assign(B,{x:plan.x,y:plan.y,z:plan.z});hit(i,w.aim,w.dep,w.shot||shot,w.q*(1-off*.18))}else{swing=null}}
         else if(tc<(i?-.45:-.16)){plan=null;if(bn>1)point(last,isServe?'Ace!':'Ponto direto!')}
       }else if(tc<=0){const off=Math.hypot(plan.sx-p.x,plan.sy-p.y);
         if(off<.8){const L=lvl(),o=P[1-i],r=Math.random(),net=Math.abs(o.y)<7,me=Math.abs(p.y)<7,R=cur.rv*(mode==='play'),ty=net&&!me&&r<(R===2?.3:.5)?'lob':R===1?(r<.65?'top':'slice'):R===2?(r<.92?'top':'slice'):R===3?(me?(r<.78?'top':'drop'):r<.45?'top':'slice'):r<.72?'top':r<.92?'slice':L.q>.7?'drop':'top';
