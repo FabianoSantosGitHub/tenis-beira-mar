@@ -30,6 +30,10 @@ O piso e a duração são os de quem criou a sala.
 - As salas usam o serviço público gratuito do PeerJS para um celular achar o outro. Depois, os dados do jogo vão direto entre eles, ou por um servidor intermediário quando a rede exige. Na conexão direta, um aparelho conhece o endereço IP do outro.
 - O serviço é de terceiros e não tem garantia de disponibilidade. Para usar um servidor próprio, defina `self.TENIS_PEER` no `index.html` com as opções do PeerJS.
 
+## Aviso de partidas
+
+Ao terminar uma partida, o jogo envia apelido, rival, placar e piso a um Formulário do Google do dono do jogo. O jogador é avisado na tela Como jogar e pode desligar em Meu perfil. Para tirar ou trocar o destino, altere `self.TENIS_AVISO` no `index.html`.
+
 ## Atualizar
 
 Substitua os arquivos no repositório, incluindo o `sw.js`, que muda a cada versão.
