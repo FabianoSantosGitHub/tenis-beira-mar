@@ -1,6 +1,6 @@
 // Guarda o jogo no aparelho para abrir sem internet. A versao muda a cada pacote novo.
-const V='tenis-c3cf382fa7',F=["./", "index.html", "arena.js", "manifest.webmanifest", "lib/lilita.woff2", "lib/nunito600.woff2", "lib/nunito800.woff2", "lib/peerjs.min.js", "lib/three.min.js", "icones/icone-180.png", "icones/icone-192.png", "icones/icone-512.png"];
-addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>skipWaiting())));
+const V='tenis-26a493a378',F=["./", "index.html", "arena.js?v=f59274e9", "manifest.webmanifest", "lib/lilita.woff2", "lib/nunito600.woff2", "lib/nunito800.woff2", "lib/peerjs.min.js", "lib/three.min.js", "icones/icone-180.png", "icones/icone-192.png", "icones/icone-512.png"];
+addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('tenis-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
   // a pagina vem da rede quando ha internet, para receber atualizacoes; o resto vem do aparelho

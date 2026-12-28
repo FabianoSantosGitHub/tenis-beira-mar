@@ -56,6 +56,7 @@ fieldset [aria-pressed=true]{background:var(--sand);color:var(--deep)}
 .go{width:100%;background:var(--ball);color:var(--deep);border-radius:14px;font:400 24px/1 "Lilita One",Impact,sans-serif;height:56px}
 .alt{width:100%;background:none;font-weight:800;margin-top:6px}
 dl{display:grid;grid-template-columns:1fr 60px 80px;gap:5px 8px;margin:0 0 14px}dt,dd{margin:0}dd{text-align:center;font-weight:800}
+#n3{background:#ffe9b8;color:#3a2a08;border-radius:14px;padding:12px;margin-bottom:14px}#n3[hidden]{display:none}#n3 p{margin:0 0 10px;color:inherit}#n3 .alt{color:inherit;border:2px solid #3a2a08;margin:0}
 </style>
 <canvas id="g3" aria-hidden="true"></canvas>
 <canvas id="c" aria-label="Quadra de tênis"></canvas>
@@ -71,6 +72,7 @@ dl{display:grid;grid-template-columns:1fr 60px 80px;gap:5px 8px;margin:0 0 14px}
 <div class="panel" id="menu"><div class="card">
  <h1>Tênis à Beira-Mar</h1>
  <p>Deslize para bater. Toque na quadra para se posicionar no fundo ou na rede.</p>
+ <div id="n3" hidden><p id="m3"><b>As quadras em 3D não abriram.</b> O navegador desligou o 3D, por isso todas aparecem iguais. Atualize a página para voltar ao normal.</p><button class="alt" id="b3">Tentar abrir o 3D</button></div>
  <fieldset id="rv"><legend>Rival</legend></fieldset>
  <p id="rd"></p>
  <fieldset id="lv"><legend>Nível</legend></fieldset>
@@ -133,7 +135,7 @@ dl{display:grid;grid-template-columns:1fr 60px 80px;gap:5px 8px;margin:0 0 14px}
 </div></div>
 <div class="panel" id="end" hidden><div class="card"><h2></h2><p></p><dl></dl><button class="go"></button><button class="alt">Voltar ao menu</button></div></div>
 <script src="lib/three.min.js"></script>
-<script src="arena.js"></script>
+<script src="arena.js?v=f59274e9"></script>
 <script>
 {
 const PC=matchMedia('(hover:hover) and (pointer:fine)').matches,BATA=PC?'Bata!':'Deslize!',$=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),bg=document.createElement('canvas');
@@ -181,7 +183,14 @@ const save=()=>{try{localStorage.setItem('saibro',JSON.stringify(cfg))}catch{}};
 
 /* ---------- camera and scenery ---------- */
 let W,H,S,F,CH,HZ;
-let A=null;try{if(window.THREE&&window.criarArena)A=criarArena($('g3'))}catch(e){A=null}
+let A=null,A0=null,t3=0,n3=0;
+// Se a placa de video falhar, o navegador pode bloquear o 3D: avisa, tenta de novo e usa o desenho simples enquanto isso.
+const arena=()=>{try{if(!window.THREE||!window.criarArena)throw Error('arquivos do 3D não carregaram');A=criarArena($('g3'));vigia()}catch(e){A=null;console.warn('3D:',e?.message||e)}return!!A};
+function vigia(){const c=$('g3');c.addEventListener('webglcontextlost',()=>{clearTimeout(t3);t3=setTimeout(()=>{A0=A;A=null;volta3()},4000)});
+  c.addEventListener('webglcontextrestored',()=>{clearTimeout(t3);const a=A||A0;A0=null;if(a?.intacta?.()){A=a;volta3()}else novo3()})}
+function volta3(){size();$('n3').hidden=!!A;$('pc').hidden=!A;if(A&&!$('prof').hidden)look()}
+function novo3(){(A||A0)?.fecha?.();A=A0=null;const v=$('g3'),c=v.cloneNode();v.replaceWith(c);arena();volta3();return!!A}
+arena();
 const pr=(x,y,z=0)=>{if(A)return A.project(x,y,z);const k=F/(y+34);return[W/2+x*k,HZ+(CH-z*1.15)*k,k]};
 function size(){
   const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;S=Math.min(W,H*.68);
@@ -448,7 +457,7 @@ const setQ=v=>{cfg.qd=v;save();const el=$('qd');el.nextElementSibling.textConten
 pick($('qd'),QO.map(i=>[i,QD[i].n]),()=>cfg.qd,setQ);$('qd').nextElementSibling.textContent=QD[cfg.qd].d;
 for(const[k,l]of[['st',ST],['co',CO],['te',TE]]){const el=$(k),t=()=>el.nextElementSibling.textContent=l[cfg[k]].d;t();
   pick(el,l.map((o,i)=>[i,o.n]),()=>cfg[k],v=>{cfg[k]=v;save();t();bars()})}
-const look=()=>{fits();A?.portrait($('pc'),myFit(),cfg.ma)};if(!A)$('pc').hidden=true;
+const look=()=>{fits();A?.portrait($('pc'),myFit(),cfg.ma)};if(!A)$('pc').hidden=true;$('n3').hidden=!!A;$('b3').onclick=()=>{if(!novo3())$('m3').textContent=(PC?'Ainda não abriu. Aperte F5. Se continuar, feche todas as janelas do navegador e abra de novo.':'Ainda não abriu. Feche o jogo e o navegador por completo e abra de novo.')};setInterval(()=>{if(!A&&!A0&&mode!=='play'&&!document.hidden&&n3++<8)novo3()},15000);
 for(const[k,l]of[['mo',MO],['cc',CR],['cs',CR],['cb',CB],['cp',CR],['pt',PT]]){pick($(k),l.map((o,i)=>[i,o[0]]),()=>cfg[k],v=>{cfg[k]=v;save();look()});
   if(l===CR)$(k).querySelectorAll('button').forEach((b,i)=>{b.style.setProperty('--c',CR[i][1]);b.setAttribute('aria-label',CR[i][0])});
   if(l===PT)$(k).querySelectorAll('button').forEach((b,i)=>b.style.borderBottom='5px solid '+PT[i][1][0])}

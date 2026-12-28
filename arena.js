@@ -3,7 +3,7 @@ window.criarArena=function(canvas){
 const T3=THREE,V=(x,y,z)=>new T3.Vector3(x,y,z),TAU=Math.PI*2,HD=5.485,HW=4.115,BL=11.885,SL=6.4;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 let sd=11;const R=()=>(sd=sd*16807%2147483647)/2147483647;
-const ren=new T3.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+let ren;try{ren=new T3.WebGLRenderer({canvas,antialias:true})}catch{ren=new T3.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power'})}
 ren.shadowMap.enabled=true;ren.shadowMap.type=T3.PCFSoftShadowMap;ren.toneMapping=T3.ACESFilmicToneMapping;ren.toneMappingExposure=1.12;
 const sc=new T3.Scene();sc.background=new T3.Color('#ffcf94');sc.fog=new T3.Fog('#ffc98f',52,150);
 const cam=new T3.PerspectiveCamera(50,1,1,400);
@@ -24,7 +24,7 @@ const QD=[
  {out:'#b04a24',in:'#bf5530',dk:['#84321a','#97401f'],lt:['#d3774c','#dd8a60'],n:1},
  {out:'#bb4b22',in:'#cb5a2f',dk:['#8d3515','#a03f1c'],lt:['#de7d4c','#e8925f'],n:1}];
 const stone=cnv(512,512,(x,w,h)=>{x.fillStyle='#d2a878';x.fillRect(0,0,w,h);for(let j=0;j<8;j++)for(let i=-1;i<5;i++){const a=i*128+(j%2)*64+R()*8,l=52+R()*14;x.fillStyle=`hsl(${27+R()*8},${34+R()*14}%,${l}%)`;x.fillRect(a+2,j*64+2,124,60);x.fillStyle='#ffffff22';x.fillRect(a+2,j*64+2,124,4);x.fillStyle='#4a261433';x.fillRect(a+2,j*64+56,124,6)}cloud(x,w,h,['#6b4024','#f3d3a4'],.35);grain(x,w,h,['#5b351f','#f7dcb4'],.35,900,1,5)});
-canvas.addEventListener('webglcontextrestored',()=>{if(!stone.getContext('2d').getImageData(9,9,1,1).data[3])location.reload()});
+const intacta=()=>stone.getContext('2d').getImageData(9,9,1,1).data[3]>0;
 const stoneT=tex(stone,1,1),lam=(o)=>new T3.MeshLambertMaterial(o);
 
 /* ---------- piso ---------- */
@@ -398,10 +398,10 @@ function portrait(cv,fit,left){
   const e=ren.domElement,q=Math.min(e.width/cv.width,e.height/cv.height),w=cv.width*q,h=cv.height*q;cv.getContext('2d').drawImage(e,(e.width-w)/2,(e.height-h)/2,w,h,0,0,cv.width,cv.height);
   vis.forEach(v=>v[0].visible=v[1]);PL[1].g.visible=hid;o.c=c0;o.key=''}
 return{info:()=>[ren.info.render.triangles,ren.info.render.calls,spots.length],court,portrait(...a){rest=a},
- size(w,h){W=w;H=h;ren.setPixelRatio(pr=Math.min(devicePixelRatio||1,2));ren.setSize(w,h,false);lente()},
+ size(w,h){W=w;H=h;ren.setPixelRatio(pr=Math.max(.75,Math.min(devicePixelRatio||1,2,Math.sqrt(3.2e6/(w*h)))));ren.setSize(w,h,false);lente()},
  project(x,y,z=0){tv.set(x,z,-y).project(cam);const sx=(tv.x+1)*W/2,sy=(1-tv.y)*H/2;tv.set(x+1,z,-y).project(cam);return[sx,sy,Math.abs((tv.x+1)*W/2-sx)]},
  ground(px,py){ray.setFromCamera(new T3.Vector2(px/W*2-1,1-py/H*2),cam);const o=ray.ray.intersectPlane(gp,tv);return o&&[o.x,-o.z]},
- cheer(){uC.value=1},
+ cheer(){uC.value=1},intacta,fecha(){try{ren.dispose()}catch{}},
  frame(dt,s){clubes[courtI]?.anima?.(dt);
   if(!PL)PL=[mkPlayer(s.P[0],true),mkPlayer(s.P[1],false)];court(s.qd);uT.value=s.T;uC.value*=Math.exp(-dt*.9);
   cx+=(s.P[0].x*.3-cx)*(1-Math.exp(-2.5*dt));aim();
