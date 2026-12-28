@@ -60,6 +60,7 @@ dl{display:grid;grid-template-columns:1fr 60px 80px;gap:5px 8px;margin:0 0 14px}
 #play{position:sticky;bottom:12px;z-index:1;box-shadow:0 0 0 10px var(--deep)}#ob{background:var(--cream,#fff3dc);color:#0b3a4a;height:auto;min-height:56px;padding:9px 12px;border-radius:14px;width:100%;margin-bottom:14px}#ob[hidden]{display:none}#ob small{display:block;font-size:13px;font-weight:600;margin-top:3px}
 #en em{display:block;font:600 11.5px/1.2 Nunito,system-ui,sans-serif;opacity:.85;margin-top:5px}#me small{display:block;font-size:12px;font-weight:600;line-height:1.25;opacity:.85;margin-top:2px}#me{height:auto;min-height:48px;padding:6px 8px}
 #tip{top:calc(max(12px,env(safe-area-inset-top)) + 176px)!important}
+#fr{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12.5px;margin:4px 0 8px}#fr caption{text-align:left;font-weight:800;font-size:14px;padding:6px 0}#fr th,#fr td{padding:5px 2px;text-align:center;border-top:1px solid #ffffff22;font-weight:600}#fr tr>:first-child{text-align:left;width:25%}#fr tr:first-child th{font-weight:800;font-size:11px;padding:5px 0;border:0}#fr .on{background:#e4f23c;color:#0b3a4a}#fr tr:first-child .on{border-radius:8px 8px 0 0}#fr i{display:block;height:4px;border-radius:2px;margin:3px 5px 0;background:linear-gradient(90deg,currentColor var(--w),#8886 var(--w))}
 </style>
 <canvas id="g3" aria-hidden="true"></canvas>
 <canvas id="c" aria-label="Quadra de tênis"></canvas>
@@ -100,6 +101,8 @@ dl{display:grid;grid-template-columns:1fr 60px 80px;gap:5px 8px;margin:0 0 14px}
  <fieldset id="st" class="wrap"><legend>Estilo de jogo</legend></fieldset><p class="d"></p>
  <fieldset id="ma"><legend>Mão</legend></fieldset>
  <fieldset id="rk" class="wrap dois"><legend>Raquete</legend></fieldset><p class="d"></p>
+ <table id="fr"></table>
+ <p class="d">De 1 a 10 no jogo; 5 é neutro. Aro, peso, cordas, espessura e rigidez são aproximados, das raquetes que serviram de inspiração.</p>
  <fieldset id="co"><legend>Corda</legend></fieldset><p class="d"></p>
  <fieldset id="te"><legend>Tensão</legend></fieldset><p class="d"></p>
  <p class="d" style="margin-top:0!important">Nomes de brincadeira, criados para o jogo, sem vínculo com marcas reais.</p>
@@ -145,13 +148,13 @@ dl{display:grid;grid-template-columns:1fr 60px 80px;gap:5px 8px;margin:0 0 14px}
 </form></div>
 <div class="panel" id="end" hidden><div class="card"><h2></h2><p></p><dl></dl><button class="go"></button><button class="alt">Voltar ao menu</button></div></div>
 <script src="lib/three.min.js"></script>
-<script src="arena.js?v=356c96f6"></script>
+<script src="arena.js?v=fe208d52"></script>
 <script>
 {
 const PC=matchMedia('(hover:hover) and (pointer:fine)').matches,BATA=PC?'Bata!':'Deslize!',$=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),bg=document.createElement('canvas');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=()=>Math.random()+Math.random()-1;
 const HW=4.115,HD=5.485,BL=11.885,SL=6.4,NET=.95;
-const LV=[{n:'Iniciante',q:.6,v:3.5,p:.86,e:.2,w:.52,r:.012,c:.16},{n:'Clube',q:.76,v:4.4,p:1,e:.13,w:.36,r:.02,c:.3},{n:'Profissional',q:.88,v:5.3,p:1.1,e:.075,w:.235,r:.03,c:.42}];
+const LV=[{n:'Iniciante',q:.55,v:3.4,p:.78,e:.25,w:.75,r:.012,c:.16},{n:'Clube',q:.76,v:4.4,p:1,e:.13,w:.36,r:.02,c:.3},{n:'Profissional',q:.88,v:5.3,p:1.1,e:.075,w:.235,r:.03,c:.42}];
 const RV=[
  {n:'Completo',d:'Faz de tudo um pouco. Bom para começar.',v:1,p:1,e:1,aim:1,y:12.9,sv:0,sh:['#f6c02c','#d2981a'],rk:2,nv:[{},{v:1.06,p:1.03,e:.75},{v:1.05,p:1.02,e:.85}],ft:['camiseta','#23324a','faixa','#e4483a']},
  {n:'Muralha',d:'Devolve quase tudo, mas ataca pouco. Tire do fundo com curtinhas e suba à rede.',v:1.08,p:.9,e:.55,aim:.5,y:13.8,sv:-.12,sh:['#8e5bb5','#6d4191'],rk:1,ft:['polo','#f1ece2','nada','#8e5bb5']},
@@ -166,10 +169,10 @@ const ST=[
  {n:'Saque e voleio',d:'Saque forte e mão firme na rede. Menos seguro no fundo.',sv:1.1,vo:.25,ct:.95}];
 const MR=['Babalá','Vilso','Read','Ionixx'];
 const RQ=[ // uma raquete por marca; valores estimados para o jogo
- {b:0,n:'Aeropark',d:'Muito efeito: a bola passa mais alta na rede, mergulha e salta. Pede mais precisão.',sp:1.16,pw:1.02,ct:.96},
- {b:1,n:'Bagre',d:'Controle e toque: slice mais baixo e curtinha mais justa. A bola sai mais leve.',ct:1.08,pw:.94,sl:1.15},
- {b:2,n:'Cabeça',d:'Versátil: um pouco de tudo, sem ponto fraco.',ct:1.04,pw:1.02,sp:1.03,sl:1.03},
- {b:3,n:'Infame',d:'Potência fácil: bola reta e rápida, com menos margem sobre a rede.',pw:1.09,ct:.98,sp:.94,sv:1.04}];
+ {b:0,n:'Aeropark',d:'Muito efeito: a bola passa mais alta na rede, mergulha e salta. Pede mais precisão.',sp:1.16,pw:1.02,ct:.96,aro:100,g:300,mm:'26',ri:66},
+ {b:1,n:'Bagre',d:'Controle e toque: slice mais baixo e curtinha mais justa. A bola sai mais leve.',ct:1.08,pw:.94,sl:1.15,aro:98,g:305,mm:'21',ri:62},
+ {b:2,n:'Cabeça',d:'Versátil: um pouco de tudo, sem ponto fraco.',ct:1.04,pw:1.02,sp:1.03,sl:1.03,aro:100,g:300,mm:'23',ri:60},
+ {b:3,n:'Infame',d:'Potência fácil: bola reta e rápida, com menos margem sobre a rede.',pw:1.09,ct:.98,sp:.94,sv:1.04,aro:100,g:300,mm:'26,5',ri:68}];
 const CO=[
  {n:'Poliéster',d:'Rígida: segura a bola na quadra e dá efeito.',sp:1.08,ct:1.04,pw:.95},
  {n:'Multifilamento',d:'Macia: confortável e com mais força.',pw:1.05,sp:.94},
@@ -362,7 +365,7 @@ function hit(i,aim,dep,type,q){
   const V=rv();if(i&&!human(i))rede=!(Math.random()>V.sobe);
   const s=-P[i].s,RQi=i&&mode==='play'?RQ[cur.rk]:{},L=lvl().p*(human(i)?me('pw',i):i?V.p*(RQi.pw||1)*(Math.abs(P[i].y)<7&&V.vol||1):1),sp=human(i)?me('sp',i):RQi.sp||1,ct=human(i)?me('ct',i):RQi.ct||1,mao=human(i)?me('sl',i):RQi.sl||1,rd=Math.abs(P[i].y)<7,
     // bola baixa ou alta demais tira forca e precisao
-    ruim=B.z<.55?clamp((.55-B.z)/.35,0,1):B.z>1.6?clamp((B.z-1.6)/.5,0,1)*.7:0,bad=q<0,n=clamp((1-clamp(Math.abs(q),0,1))/Math.sqrt(ct)+ruim*.08,0,1.15),F=L*(1-ruim*.13);let tx=aim*3.7+rnd()*n*3.2,ty=8.1+dep*3.1+rnd()*n*5.5;
+    ruim=B.z<.55?clamp((.55-B.z)/.35,0,1):B.z>1.6?clamp((B.z-1.6)/.5,0,1)*.7:0,bad=q<0,n=clamp((1-clamp(Math.abs(q),0,1))/Math.sqrt(ct)+ruim*.08,0,1.15)*(!i&&!NT&&mode==='play'&&!cur.lv?.6:1),F=L*(1-ruim*.13);let tx=aim*3.7+rnd()*n*3.2,ty=8.1+dep*3.1+rnd()*n*5.5;
   let dip=0,clear=Math.random()>(n-.45)*.8;
   if(bad){if(Math.random()<.4)dip=4.2;else if(Math.random()<.5)ty=12.6+Math.random();else tx=(tx<0?-1:1)*(4.4+Math.random()*.7)}
   if(type==='top')launch(tx,s*ty,(17+q*4+dep*2)*F,rd?4:10*sp**1.4,rd?.12:.5+(sp-1)*.5,rd?3:1+(sp-1)*.7+Math.max(0,1-F)*2,clear);
@@ -434,7 +437,7 @@ function tick(d){
     if(st==='play'&&plan&&plan.ok){const i=plan.i,p=P[i],tc=plan.t-T;
       if(human(i)){
         if(swing&&tc<=0){const off=Math.hypot(plan.sx-p.x,plan.sy-p.y);if(off<1){const w=swing;if(!i){hint++;say(nota(w),.6)}else if(tc<-.03)Object.assign(B,{x:plan.x,y:plan.y,z:plan.z});hit(i,w.aim,w.dep,w.shot||shot,w.q*(1-off*.18))}else{swing=null}}
-        else if(tc<(i?-.45:-.16)){plan=null;if(bn>1)point(last,isServe?'Ace!':'Ponto direto!')}
+        else if(tc<(i?-.45:!NT&&!cur.lv?-.3:-.16)){plan=null;if(bn>1)point(last,isServe?'Ace!':'Ponto direto!')}
       }else if(tc<=0){const off=Math.hypot(plan.sx-p.x,plan.sy-p.y);
         if(off<.8){const L=lvl(),o=P[1-i],r=Math.random(),net=Math.abs(o.y)<7,me=Math.abs(p.y)<7,R=cur.rv*(mode==='play'),ty=net&&!me&&r<(R===2?.3:.5)?'lob':R===1?(r<.65?'top':'slice'):R===2?(r<.92?'top':'slice'):R===3?(me?(r<.78?'top':'drop'):r<.45?'top':'slice'):r<.72?'top':r<.92?'slice':L.q>.7?'drop':'top';
           hit(i,clamp((o.x>.4?-1:o.x<-.4?1:Math.sign(rnd()))*(.15+Math.random()*L.q)*rv().aim,-.95,.95),.2+Math.random()*.7,ty,(Math.random()<L.e+.5*Math.max(0,plan.pr-.55)?-.4:1)*(L.q+Math.random()*.22)*(1-off*.35))}
@@ -481,7 +484,7 @@ function ball(){
   g.strokeStyle='#fffbe0';g.lineWidth=r*.16;g.beginPath();g.arc(x-r*.7,y,r*.8,-.8,.8);g.stroke();
 }
 function draw(d){
-  if(A){g.clearRect(0,0,W,H);A.frame(paused?0:d,{shot,T,P,B,plan,st,swing,srv,rally,marks,puffs,qd:cfg.qd,left:mode==='play'&&cfg.ma,auto:i=>!human(i)})}else g.drawImage(bg,0,0,W,H);
+  if(A){g.clearRect(0,0,W,H);A.frame(paused?0:d,{facil:mode==='play'&&!NT&&!cur.lv,shot,T,P,B,plan,st,swing,srv,rally,marks,puffs,qd:cfg.qd,left:mode==='play'&&cfg.ma,auto:i=>!human(i)})}else g.drawImage(bg,0,0,W,H);
   if(!A)for(const m of marks){const[x,y,k]=pr(...m);g.fillStyle='#8f301466';g.beginPath();g.ellipse(x,y,k*.17,k*.1,0,0,7);g.fill()}
   if(st==='play'&&plan&&plan.ok&&plan.i===0&&human(0)){const tc=plan.t-T,[x,y,k]=pr(plan.x,plan.y,plan.z),near=tc<.34;
     if(tc>-.1){g.lineWidth=3;g.strokeStyle=near?'#e4f23c':'#ffffffb0';g.beginPath();g.arc(x,y,k*.55,0,7);g.stroke();if(near&&!swing){g.fillStyle='#e4f23c';g.strokeStyle='#0b3a4a';g.lineWidth=6;g.textAlign='center';g.font='38px "Lilita One",Impact,sans-serif';const tx=clamp(x,80,W-80),ty=y-k*2.1;g.strokeText(BATA,tx,ty);g.fillText(BATA,tx,ty);g.strokeStyle='#e4f23c'}if(!swing){g.lineWidth=near?5:3;g.beginPath();g.arc(x,y,k*Math.min(3,.55+Math.max(0,tc-.12)*2.6),0,7);g.stroke()}}}
@@ -496,7 +499,7 @@ function draw(d){
     g.fillStyle='#fff';g.fillRect(x-6,y+h*(1-v)-2.5,w+12,5)}
 }
 const meter=()=>.5-.5*Math.cos(tm*2.6);
-let lt=0;function frame(t){const d=Math.min(.05,(t-lt)/1000||0);lt=t;if(!paused){const n=Math.max(1,Math.ceil(d*120));const slow=mode==='play'&&st==='play'&&hint<5&&!NT?.6:1;for(let i=0;i<n;i++)tick(d/n*slow)}NT?.send?.();energia();draw(d);requestAnimationFrame(frame)}
+let lt=0;function frame(t){const d=Math.min(.05,(t-lt)/1000||0);lt=t;if(!paused){const n=Math.max(1,Math.ceil(d*120));const slow=mode==='play'&&st==='play'&&!NT?hint<(cur.lv?5:12)?.6:cur.lv?1:.88:1;for(let i=0;i<n;i++)tick(d/n*slow)}NT?.send?.();energia();draw(d);requestAnimationFrame(frame)}
 
 /* ---------- interface ---------- */
 let mt;function say(m,s=1.4){if(mode!=='play'||!m)return;$('msg').textContent=m;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',s*1000)}
@@ -509,7 +512,7 @@ const pick=(el,items,cur,fn)=>{el.querySelectorAll('button').forEach(b=>b.remove
 const rd=()=>$('rd').textContent=RV[cfg.rv].d+' Usa '+rqn(RV[cfg.rv].rk)+'.';rd();
 pick($('rv'),RV.map((l,i)=>[i,l.n]),()=>cfg.rv,v=>{cfg.rv=v;save();rd()});
 pick($('lv'),LV.map((l,i)=>[i,l.n]),()=>cfg.lv,v=>{cfg.lv=v;save()});
-const bars=()=>{$('bars').innerHTML=[['Potência','pw'],['Controle','ct'],['Efeito','sp'],['Pernas','v'],['Saque','sv']].map(([n,k])=>`<div class="bar">${n}<i style="--w:${clamp((me(k)-.72)/.56*100,6,100)}%"></i></div>`).join('');$('me').innerHTML=`${esc(cfg.nome||'Meu perfil')}: ${ST[cfg.st].n}<small>${rqn(cfg.rk)}, ${CO[cfg.co].n.toLowerCase()}, ${TE[cfg.te].n}</small>`};
+const bars=()=>{$('bars').innerHTML=[['Potência','pw'],['Controle','ct'],['Efeito','sp'],['Toque','sl'],['Pernas','v'],['Saque','sv']].map(([n,k])=>`<div class="bar">${n}<i style="--w:${clamp((me(k)-.72)/.56*100,6,100)}%"></i></div>`).join('');$('me').innerHTML=`${esc(cfg.nome||'Meu perfil')}: ${ST[cfg.st].n}<small>${rqn(cfg.rk)}, ${CO[cfg.co].n.toLowerCase()}, ${TE[cfg.te].n}</small>`};
 const setQ=v=>{cfg.qd=v;save();const el=$('qd');el.nextElementSibling.textContent=QD[v].d;el.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',QO[i]===v));marks=[];document.body.style.background=QD[v].c[1];size()};
 pick($('qd'),QO.map(i=>[i,QD[i].n]),()=>cfg.qd,setQ);$('qd').nextElementSibling.textContent=QD[cfg.qd].d;
 for(const[k,l]of[['st',ST],['co',CO],['te',TE]]){const el=$(k),t=()=>el.nextElementSibling.textContent=l[cfg[k]].d;t();
@@ -521,7 +524,9 @@ for(const[k,l]of[['mo',MO],['cc',CR],['cs',CR],['cb',CB],['cp',CR],['pt',PT]]){p
 fits();
 const nome=()=>{$('yn').textContent=eu();bars()};$('nome').value=cfg.nome;$('nome').oninput=e=>{cfg.nome=e.target.value.replace(/\s+/g,' ').trim().slice(0,14);save();nome()};
 pick($('ma'),[[0,'Destro'],[1,'Canhoto']],()=>cfg.ma,v=>{cfg.ma=v;save();look()});
-const rk=()=>{$('rk').nextElementSibling.textContent=RQ[cfg.rk].d;bars()};pick($('rk'),RQ.map((o,i)=>[i,MR[o.b]+' '+o.n]),()=>cfg.rk,v=>{cfg.rk=v;save();rk();look()});rk();
+const NOTA=v=>clamp(Math.round(5+((v||1)-1)*30),1,10),FR=[['Efeito',o=>NOTA(o.sp)],['Potência',o=>NOTA(o.pw)],['Controle',o=>NOTA(o.ct)],['Toque',o=>NOTA(o.sl)],['Saque',o=>NOTA(o.sv)],['Aro (pol²)',o=>o.aro],['Peso (g)',o=>o.g],['Cordas',()=>'16x19'],['Espessura máx. (mm)',o=>o.mm],['Rigidez (RA)',o=>o.ri]];
+const ficha=()=>{$('fr').innerHTML='<caption>Características das raquetes</caption><tr><td></td>'+RQ.map((o,i)=>`<th scope="col" class="${i===cfg.rk?'on':''}">${o.n}</th>`).join('')+'</tr>'+FR.map(([n,f],j)=>`<tr><th scope="row">${n}</th>`+RQ.map((o,i)=>{const v=f(o);return`<td class="${i===cfg.rk?'on':''}">${j<5?`<b>${v}</b><i style="--w:${v*10}%"></i>`:v}</td>`}).join('')+'</tr>').join('')};
+const rk=()=>{$('rk').nextElementSibling.textContent=RQ[cfg.rk].d;ficha();bars()};pick($('rk'),RQ.map((o,i)=>[i,MR[o.b]+' '+o.n]),()=>cfg.rk,v=>{cfg.rk=v;save();rk();look()});rk();
 nome();document.body.style.background=QD[cfg.qd].c[1];
 $('me').onclick=()=>{$('menu').hidden=true;$('prof').hidden=false;$('prof').scrollTop=0;look()};$('ok').onclick=()=>{$('prof').hidden=true;$('menu').hidden=false};
 pick($('len'),[[3,'Rápida: 3 games'],[6,'Set completo']],()=>cfg.len,v=>{cfg.len=v;save()});

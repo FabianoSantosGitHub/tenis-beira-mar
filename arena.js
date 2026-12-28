@@ -528,7 +528,7 @@ return{info:()=>[ren.info.render.triangles,ren.info.render.calls,spots.length],c
   s.P.forEach((p,i)=>{animate(PL[i],p,i,s,dt);fita(i,p,s,dt);if(Math.hypot(p.vx,p.vy)>3.6&&Math.random()<dt*14)emit(p.x,p.y,1,.5)});
   ball.position.set(s.B.x,Math.max(RB,s.B.z),-s.B.y);
   if(s.st==='serve'||s.st==='toss'&&s.P[s.srv].serve<.46){const o=PL[s.srv].A[0].ha;PL[s.srv].g.updateMatrixWorld(true);o.localToWorld(ball.position.set(0,-.1,.035));blob.visible=false}else blob.visible=true;const naMao=!blob.visible;
-  const ppm=H/2/Math.tan(cam.fov*Math.PI/360)/Math.max(1,ball.position.distanceTo(cam.position)),be=Math.max(1,clamp(H/310,2.3,3.1)/(ppm*RB)),rb=RB*be;ball.scale.setScalar(be);if(!naMao)ball.position.y=Math.max(rb,s.B.z);
+  const ppm=H/2/Math.tan(cam.fov*Math.PI/360)/Math.max(1,ball.position.distanceTo(cam.position)),be=Math.max(1,clamp(H/310,2.3,3.1)*(s.facil?1.35:1)/(ppm*RB)),rb=RB*be;ball.scale.setScalar(be);if(!naMao)ball.position.y=Math.max(rb,s.B.z);
  ball.rotation.x-=dt*14;ball.rotation.y+=dt*5;
   blob.position.set(s.B.x,.014,-s.B.y);const bs=rb*3.4+s.B.z*.05;blob.scale.set(bs,bs,1);blob.material.opacity=.6/(1+s.B.z*.35);
   trail.forEach((t,j)=>{const q=s.B.tr[s.B.tr.length-2-j*2];t.visible=!!q&&s.st==='play'&&s.rally>5&&!s.B.fogo;if(t.visible){t.position.set(q[0],Math.max(.1,q[2]),-q[1]);t.scale.setScalar(rb*3.6*(1-j/17));t.material.opacity=Math.min(.95,.6+(s.rally-5)*.04)*(1-j/14)}});
