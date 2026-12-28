@@ -459,7 +459,7 @@ function animate(P,p,i,s,dt){
     x=s.auto(i)||s.swing&&near?-tc:Math.min(-tc,-.3)}
   if(g){if(P.ta==null||P.ga!==g&&x<-.3)P.ta=x;P.ga=g;const d=x-P.ta;P.ta=d<0||d>1?x:P.ta+Math.min(d,dt*7);k=amostra(g,P.ta);
     // a mao acompanha a altura real da bola perto do contato
-    if(g!=='saque'&&g!=='smash'&&p.hz){const e=(clamp(p.hz/ESC,.42,1.75)-(g.endsWith('Vol')?1.06:1))*clamp(1-Math.abs(P.ta)/.26,0,1);k[1]+=e;k[11]+=e*.8;k[13]+=clamp(-e,0,.5)*.3}}
+    if(g!=='saque'&&g!=='smash'&&p.hz){const e=(clamp(p.hz/ESC,.3,1.75)-(g.endsWith('Vol')?1.06:1))*clamp(1-Math.abs(P.ta)/.26,0,1);k[1]+=e;k[11]+=e*.8;k[13]+=clamp(-e,0,.7)*.6;k[19]+=clamp(-e-.2,0,.5)*.45}}
   else{P.ta=null;const o=s.P[1-i];if(s.st==='play'&&s.rally>0&&o.sw<.26){k=[...k];const u=Math.sin(o.sw/.26*Math.PI);k[15]=.055*u;k[13]+=.06*(1-u)}} // salto de ajuste quando o outro bate
   P.c=P.c?mixK(P.c,k,1-Math.exp(-speed*dt)):[...k];const q=P.c;P.cr=q[13];const st=q[14]*(1-r*.5),pulo=q[15],calc=q[16]*(1-r),lado=Math.abs(Math.sin(st)),chuta=q[20]*(1-r);
   const ty=sp>.8?clamp(Math.atan2(lx,Math.max(.4,Math.abs(lz))+(lz<0?1.6:0)),-1,1)*r*.75:0;P.yaw+=(ty-P.yaw)*(1-Math.exp(-10*dt));
@@ -524,7 +524,7 @@ return{info:()=>[ren.info.render.triangles,ren.info.render.calls,spots.length],c
  cheer(){uC.value=1},intacta,fecha(){try{ren.dispose()}catch{}},
  frame(dt,s){clubes[courtI]?.anima?.(dt);
   if(!PL)PL=[mkPlayer(s.P[0],true),mkPlayer(s.P[1],false)];court(s.qd);uT.value=s.T;uC.value*=Math.exp(-dt*.9);
-  cx+=(s.P[0].x*.5-cx)*(1-Math.exp(-2.5*dt));aim();
+  cx+=(s.P[0].x*.62-cx)*(1-Math.exp(-3.4*dt));aim();
   s.P.forEach((p,i)=>{animate(PL[i],p,i,s,dt);fita(i,p,s,dt);if(Math.hypot(p.vx,p.vy)>3.6&&Math.random()<dt*14)emit(p.x,p.y,1,.5)});
   ball.position.set(s.B.x,Math.max(RB,s.B.z),-s.B.y);
   if(s.st==='serve'||s.st==='toss'&&s.P[s.srv].serve<.46){const o=PL[s.srv].A[0].ha;PL[s.srv].g.updateMatrixWorld(true);o.localToWorld(ball.position.set(0,-.1,.035));blob.visible=false}else blob.visible=true;const naMao=!blob.visible;
