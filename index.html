@@ -142,7 +142,7 @@ dl{display:grid;grid-template-columns:1fr 60px 80px;gap:5px 8px;margin:0 0 14px}
 </form></div>
 <div class="panel" id="end" hidden><div class="card"><h2></h2><p></p><dl></dl><button class="go"></button><button class="alt">Voltar ao menu</button></div></div>
 <script src="lib/three.min.js"></script>
-<script src="arena.js?v=daf3a48a"></script>
+<script src="arena.js?v=e3763682"></script>
 <script>
 {
 const PC=matchMedia('(hover:hover) and (pointer:fine)').matches,BATA=PC?'Bata!':'Deslize!',$=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),bg=document.createElement('canvas');
@@ -297,11 +297,11 @@ function som(k,vol=1,x=B.x,y=B.y){
 function cheer(){A?.cheer();if(!ac||!cfg.snd||mode!=='play')return;const n=ac.sampleRate*1.1|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)*.12;const s=ac.createBufferSource(),f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1100;s.buffer=b;s.connect(f).connect(ac.destination);s.start()}
 
 /* ---------- physics ---------- */
-function step(b,d){b.vz-=b.g*d;b.x+=b.vx*d;b.y+=b.vy*d;b.z+=b.vz*d;if(b.z<0&&b.vz<0){b.z=0;const Q=QD[cfg.qd];b.vz*=-b.e*Q.e;b.vx*=Q.f;b.vy*=Q.f;b.g=9.8;return true}return false}
+function step(b,d){b.vz-=b.g*d;b.x+=b.vx*d;b.y+=b.vy*d;b.z+=b.vz*d;if(b.z<0&&b.vz<0){b.z=0;const Q=QD[cfg.qd];b.vz*=-b.e*Q.e;b.vx=b.vx*Q.f+(b.kx||0);b.kx=0;b.vy*=Q.f;b.g=9.8;return true}return false}
 function launch(tx,ty,sp,gr,e,clear,minT=0){
   let t=Math.max(minT,Math.hypot(tx-B.x,ty-B.y)/sp);
   for(let i=0;i<50;i++){const f=clamp(-B.y/(ty-B.y),0,1),vz=(-B.z+.5*gr*t*t)/t,h=B.z+vz*f*t-.5*gr*(f*t)**2;if(!clear||h>NET+.22)break;t*=1.035}
-  Object.assign(B,{vx:(tx-B.x)/t,vy:(ty-B.y)/t,vz:(-B.z+.5*gr*t*t)/t,g:gr,e,live:true});
+  Object.assign(B,{vx:(tx-B.x)/t,vy:(ty-B.y)/t,vz:(-B.z+.5*gr*t*t)/t,g:gr,e,kx:0,live:true});
 }
 const inCourt=(x,y,s)=>Math.abs(x)<=HW+.06&&s*y>0&&s*y<=BL+.08;
 const inBox=(x,y,s)=>s*y>0&&s*y<=SL+.08&&x*box>=-.06&&x*box<=HW+.06;
@@ -336,16 +336,19 @@ function hit(i,aim,dep,type,q){
 function serveSetup(){
   st='serve';tm=0;B.fogo=false;en=en.map(e=>Math.min(1,e+.03));home=null;if(NT)NT.home=null;B.live=false;plan=null;swing=null;rally=0;bn=0;B.tr=[];
   const s=P[srv].s,even=(pts[0]+pts[1])%2===0,sx=-s*(even?1:-1);box=-sx;
-  Object.assign(P[srv],{x:sx*.9,y:s*12.25,vx:0,vy:0,serve:0});Object.assign(P[1-srv],{x:-sx*3,y:-s*12.9,vx:0,vy:0,serve:0});
+  Object.assign(P[srv],{x:sx*.9,y:s*12.52,vx:0,vy:0,serve:0});Object.assign(P[1-srv],{x:-sx*3,y:-s*12.9,vx:0,vy:0,serve:0});
   hud();dica();
 }
 function dica(){tip(mode!=='play'?'':srv===0?(flt?'2º saque: ':'')+(PC?'Espaço ou arraste para cima':'Deslize para cima')+' com o marcador no verde':NT?cur.n+' vai sacar':hint<3?cur.n+' no saque. Espere o aviso "'+BATA+'"':'')}
 let sv={pw:0};
+// saque: 1,05 s como o de um profissional; a bola sai da mao em RL e sobe sobre a cabeca (lancamento de kick)
+const TQ=1.05,RL=.46;
+function lanca(p,k){const s=-p.s,m=p===P[0]&&mode==='play'&&cfg.ma?-1:1,u=clamp((k-RL)/(1-RL),0,1),t=u*TQ*(1-RL);B.x=p.x+s*m*(-.02+u*.02);B.y=p.y+s*(.5-.24*u);B.z=k<RL?1.15+.72*k/RL:1.87+4.33*t-4.9*t*t}
 function startServe(aim,pw){sv={aim,pw};st='toss';tm=0;tip('')}
 function doServe(){
-  const p=P[srv],s=-p.s,L=lvl().p*(human(srv)?me('sv',srv)*Math.sqrt(me('pw',srv)):srv?rv().p:1);B.x=p.x+.25*-p.s;B.y=p.y+s*.3;B.z=2.75;
+  const p=P[srv],s=-p.s,L=lvl().p*(human(srv)?me('sv',srv)*Math.sqrt(me('pw',srv)):srv?rv().p:1);lanca(p,1);
   const over=sv.pw>.9,tx=box*clamp(2.05+box*sv.aim*1.75+rnd()*.25,.35,HW-.2),ty=over?SL+.35+(sv.pw-.9)*9:4.9+sv.pw*1.2;
-  isServe=true;last=srv;bn=0;launch(tx,s*ty,(13+sv.pw*10)*L,11.5,.8,true);p.sw=0;p.serve=0;rally=1;st='play';som('saque');makePlan(1-srv);if(hint<5&&!NT)tip(PC?'Quando aparecer "Bata!", aperte espaço':'Quando aparecer "Deslize!", passe o dedo para cima');
+  isServe=true;last=srv;bn=0;launch(tx,s*ty,(12.6+sv.pw*9.4)*L,13.2,.9,true);B.kx=s*(srv===0&&mode==='play'&&cfg.ma?-1:1)*1.3;p.sw=0;p.serve=0;rally=1;st='play';som('saque');makePlan(1-srv);if(hint<5&&!NT)tip(PC?'Quando aparecer "Bata!", aperte espaço':'Quando aparecer "Deslize!", passe o dedo para cima');
 }
 function point(w,why){
   if(st!=='play')return;
@@ -377,7 +380,7 @@ function tick(d){
     if(st==='play'){const m=Math.hypot(p.vx,p.vy)*d;stats.km[i]+=m;en[i]=Math.max(0,en[i]-m*.0022)}});
   if(st==='serve'){const p=P[srv];B.x=p.x-.35*p.s*-1*-1;B.y=p.y-p.s*.3;B.z=1;
     if(!human(srv)&&tm>1.3){const L=LV.indexOf(base());startServe(rnd()*1.1,Math.random()<.1-(flt?.07:0)?.94:.35+rv().sv+Math.random()*(.25+L*.12)>.88?.88:.35+rv().sv+Math.random()*(.2+L*.1))}}
-  else if(st==='toss'){const p=P[srv],k=tm/.6;p.serve=k;B.z=1.2+Math.sin(Math.min(1,k)*1.9)*2.1;if(k>=1)doServe()}
+  else if(st==='toss'){const p=P[srv],k=tm/TQ;p.serve=k;lanca(p,Math.min(1,k));if(k>=1)doServe()}
   else if(B.live){
     const oy=B.y,b=step(B,d);if(B.y<-18.5||B.y>18){B.y=oy;B.vy*=-.2}B.tr.push([B.x,B.y,B.z]);if(B.tr.length>(B.fogo?48:34))B.tr.shift();
     if(oy*B.y<0&&B.z<NET&&Math.abs(B.x)<6.4){B.y=oy;B.vy*=-.08;B.vx*=.2;B.vz=0;B.e=.3;plan=null;som('rede',.6);if(st==='play')fail('Rede')}
@@ -627,7 +630,7 @@ function recebe(m){
 function gtick(d){
   T+=d;tm+=d;for(const p of P){p.x+=p.vx*d;p.y+=p.vy*d;p.run+=Math.hypot(p.vx,p.vy)*d*2.6;p.sw+=d}
   const p=P[srv];if(st==='serve'){B.x=p.x-.35*p.s;B.y=p.y-p.s*.3;B.z=1}
-  else if(st==='toss'){const k=Math.min(1,tm/.6);p.serve=k;B.x=p.x-.35*p.s;B.y=p.y-p.s*.3;B.z=1.2+Math.sin(k*1.9)*2.1}
+  else if(st==='toss'){const k=Math.min(1,tm/TQ);p.serve=k;lanca(p,k)}
   else if(B.live){const b=step(B,d);B.tr.push([B.x,B.y,B.z]);if(B.tr.length>(B.fogo?48:34))B.tr.shift();if(b&&B.vz>.4){if(!tp()){marks.push([B.x,B.y]);if(marks.length>9)marks.shift();puffs.push([B.x,B.y,T])}som('piso'+tp(),clamp(Math.abs(B.vz)/7,.2,.75))}}
 }
 $('ob').hidden=false;$('ob').onclick=()=>comNome(()=>abre());$('on1').onclick=()=>{audio();cria()};$('on2').onclick=()=>{audio();entra($('cod').value)};$('ov').onclick=()=>{fora();$('on').hidden=true;$('menu').hidden=false;tl()};
