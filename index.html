@@ -9,7 +9,7 @@
 <link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/icone-180.png">
 <meta name="theme-color" content="#0b3a4a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tênis"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>@font-face{font-family:"Lilita One";src:url(lib/lilita.woff2);font-display:swap}@font-face{font-family:Nunito;font-weight:600;src:url(lib/nunito600.woff2);font-display:swap}@font-face{font-family:Nunito;font-weight:800;src:url(lib/nunito800.woff2);font-display:swap}</style>
-<script>self.TENIS_ONLINE=1;self.TENIS_AVISO={url:'https://docs.google.com/forms/d/e/1FAIpQLSeMKkL8TgVBWeYwgHwGX5EAd63pq-wmEM4sefyfWea-6AKgKw/formResponse',campo:'entry.321353593'};if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
+<script>self.TENIS_ONLINE=1;self.TENIS_RANK='';self.TENIS_AVISO={url:'https://docs.google.com/forms/d/e/1FAIpQLSeMKkL8TgVBWeYwgHwGX5EAd63pq-wmEM4sefyfWea-6AKgKw/formResponse',campo:'entry.321353593'};if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
 <style>
 :root{color-scheme:light;--clay:#c9502a;--sea:#0f5c6e;--deep:#0b3a4a;--ball:#e4f23c;--sand:#fff3dc}
 *{box-sizing:border-box;min-width:0}
@@ -62,6 +62,7 @@ dl{display:grid;grid-template-columns:1fr 60px 80px;gap:5px 8px;margin:0 0 14px}
 #tip{top:calc(max(12px,env(safe-area-inset-top)) + 176px)!important}
 #fr{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12.5px;margin:4px 0 8px}#fr caption{text-align:left;font-weight:800;font-size:14px;padding:6px 0}#fr th,#fr td{padding:5px 2px;text-align:center;border-top:1px solid #ffffff22;font-weight:600}#fr tr>:first-child{text-align:left;width:25%}#fr tr:first-child th{font-weight:800;font-size:11px;padding:5px 0;border:0}#fr .on{background:#e4f23c;color:#0b3a4a}#fr tr:first-child .on{border-radius:8px 8px 0 0}#fr i{display:block;height:4px;border-radius:2px;margin:3px 5px 0;background:linear-gradient(90deg,currentColor var(--w),#8886 var(--w))}
 #msg.mini{font-size:18px;opacity:.9}
+#rkq{background:#ffffff14;border-radius:14px;padding:11px 14px;margin-bottom:14px}#rkq[hidden]{display:none}#rkq summary{cursor:pointer;list-style:none;font-size:14.5px;line-height:1.35}#rkq summary::-webkit-details-marker{display:none}#rkq summary b{display:block;font-size:15.5px;margin-bottom:2px}#rkq summary b::after{content:'Ver tudo';float:right;font-size:13px;text-decoration:underline;opacity:.85}#rkq[open] summary b::after{content:'Fechar'}#rkq ul{list-style:none;margin:10px 0 8px;padding:0;font-size:14px;line-height:1.6}#rkq .d{margin:0!important}
 </style>
 <canvas id="g3" aria-hidden="true"></canvas>
 <canvas id="c" aria-label="Quadra de tênis"></canvas>
@@ -79,6 +80,7 @@ dl{display:grid;grid-template-columns:1fr 60px 80px;gap:5px 8px;margin:0 0 14px}
  <p>Deslize para bater. Toque na quadra para se posicionar no fundo ou na rede.</p>
  <div id="n3" hidden><p id="m3"><b>As quadras em 3D não abriram.</b> O navegador desligou o 3D, por isso todas aparecem iguais. Atualize a página para voltar ao normal.</p><button class="alt" id="b3">Tentar abrir o 3D</button></div>
  <button id="ob" hidden>Jogar com um amigo<small>Cada um no seu celular ou computador</small></button>
+ <details id="rkq" hidden><summary><b>Sua semana</b><span id="rk1"></span></summary><ul id="rk2"></ul><p class="d">Vitória vale 1 ponto no Iniciante, 2 no Clube, 4 no Profissional, 2 no torneio e 4 contra um amigo. Título vale mais 5. Zera toda segunda-feira.</p></details>
  <fieldset id="rv"><legend>Rival</legend></fieldset>
  <p id="rd"></p>
  <fieldset id="lv"><legend>Nível</legend></fieldset>
@@ -544,12 +546,25 @@ function start(s){cur=s?.cur?.rk!=null?s.cur:{rv:cfg.rv,lv:cfg.lv,n:RV[cfg.rv].n
 function panel(t,p,go,fn){const e=$('end');$('tip').hidden=true;$('msg').textContent='';e.hidden=false;$('shots').hidden=true;e.querySelector('h2').textContent=t;e.querySelector('p').textContent=p;
   const s=stats;e.querySelector('dl').innerHTML=[['',[eu(),cur.n].map(esc)],['Pontos',s.pt],['Aces',s.ace],['Pontos diretos',s.win],['Erros',s.err],['Metros corridos',s.km.map(Math.round)],['Energia gasta',en.map(e=>Math.round((1-e)*100)+'%')]].map(([n,v])=>`<dt>${n}</dt><dd>${v[0]}</dd><dd>${v[1]}</dd>`).join('');
   const b=e.querySelector('.go');b.textContent=go;b.onclick=fn}
+/* ranking da semana. Pontos: Iniciante 1, Clube 2, Profissional 4, torneio 2 (titulo +5), amigo 4. Mesma conta da planilha. */
+const RINI='2026-12-30',dia=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const semana=()=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-(d.getDay()+6)%7);return dia(d)};
+const meus=()=>{const m=cfg.sm;return m&&m.s===semana()&&m.n===(cfg.nome||'').toLowerCase()?m.p:0};
+function soma(p){if(!self.TENIS_AVISO||cfg.av===0||!cfg.nome||dia(new Date())<RINI)return;cfg.sm={s:semana(),n:cfg.nome.toLowerCase(),p:meus()+p};save();quadro()}
+let RK=null,rkt=0;
+async function buscaRk(){const u=self.TENIS_RANK;if(!u||Date.now()-rkt<6e4)return;rkt=Date.now();
+  try{const r=await fetch(u,{credentials:'omit',cache:'no-store'});if(!r.ok)return;const o={};for(const l of (await r.text()).slice(0,9000).split(/\r?\n/)){const m=l.match(/^"?([a-z_]+)"?,"?([^"]*)"?/);if(m)o[m[1]]=m[2].slice(0,4000)}
+    if(!('partidas' in o))return;RK={...o,l:(o.pontos||'').split(/\s+/).map(Number).filter(v=>v>0).sort((a,b)=>b-a)};quadro()}catch{}}
+function quadro(){const e=$('rkq');if(!RK){e.hidden=true;return}e.hidden=false;const p=meus(),l=RK.l,maior=l.filter(v=>v>p).length,n=Math.max(l.length,maior+1),pl=v=>v+(v===1?' ponto':' pontos');
+  $('rk1').textContent=!cfg.nome?'Coloque seu nome em Meu perfil para entrar no ranking.':cfg.av===0?'Ligue o aviso ao dono do jogo, em Meu perfil, para entrar no ranking.':!p?'Vença uma partida para entrar no ranking desta semana.':maior?`Você está em ${maior+1}º de ${n}, com ${pl(p)}. ${l[0]-p===1?'Falta':'Faltam'} ${l[0]-p} para alcançar o líder.`:n>1?`Você lidera a semana entre ${n} jogadores, com ${pl(p)}!`:`Você abriu a semana na frente, com ${pl(p)}!`;
+  const i=[['Partidas já jogadas',RK.partidas],['Partidas nesta semana',RK.semana],['Rival que mais venceu',RK.rival],['Quadra da semana',RK.quadra],['Torneios ganhos',RK.titulos]].filter(x=>x[1]);
+  $('rk2').replaceChildren(...i.map(([a,b])=>{const d=document.createElement('li'),k=document.createElement('b');d.textContent=a+': ';k.textContent=b;d.append(k);return d}))}
 /* aviso ao dono do jogo: so no app publicado (TENIS_AVISO) e se o jogador nao desligou */
 function avisa(ganhou,rival,extra=''){const a=self.TENIS_AVISO;if(!a||cfg.av===0)return;
   const t=`${cfg.nome||'Sem nome'} ${ganhou?'venceu':'perdeu de'} ${rival}, ${gm[0]} a ${gm[1]}, ${ql(cfg.qd)}${extra}`;
   try{fetch(a.url,{method:'POST',mode:'no-cors',keepalive:true,credentials:'omit',body:new URLSearchParams({[a.campo]:t})}).catch(()=>{})}catch{}}
 function finish(){
-  if(st==='done')return;st='done';if(NT)return NT.fim();paused=true;const w=gm[0]>gm[1],sc=`${gm[0]} a ${gm[1]} contra ${cur.n} (${LV[cur.lv].n}), ${ql(cfg.qd)}. Maior troca: ${stats.best} golpes.`;avisa(w,cur.t?cur.full:`${cur.n} (${LV[cur.lv].n})`,cur.t&&cfg.tr?', torneio: '+['quartas','semifinal','final'][cfg.tr.r]:'');
+  if(st==='done')return;st='done';if(NT)return NT.fim();paused=true;const w=gm[0]>gm[1],sc=`${gm[0]} a ${gm[1]} contra ${cur.n} (${LV[cur.lv].n}), ${ql(cfg.qd)}. Maior troca: ${stats.best} golpes.`;avisa(w,cur.t?cur.full:`${cur.n} (${LV[cur.lv].n})`,cur.t&&cfg.tr?', torneio: '+['quartas','semifinal','final'][cfg.tr.r]:'');if(w)soma(cur.t?2+(cfg.tr&&cfg.tr.r===2?5:0):[1,2,4][cur.lv]);
   if(cur.t&&cfg.tr&&!cfg.tr.end){const last=cfg.tr.r===2;advance(w);if(w&&last){cheer();setTimeout(cheer,700)}
     return panel(w?(last?'Campeão!':'Você avançou!'):'Eliminado',sc,'Ver a chave',tour)}
   panel(w?'Vitória!':'Derrota',sc,'Jogar de novo',()=>start());
@@ -590,6 +605,7 @@ const vai=()=>{$('pn').hidden=true;audio();const f=segue;segue=null;f?.()};
 $('pf').onsubmit=e=>{e.preventDefault();const v=$('pi').value.replace(/\s+/g,' ').trim().slice(0,14);if(!v){$('pi').focus();return}cfg.nome=$('nome').value=v;save();nome();$('pi').blur();vai()};
 $('px').onclick=()=>{cfg.sn=1;save();vai()};
 $('play').onclick=()=>comNome(()=>start());
+buscaRk();new MutationObserver(()=>{if(!$('menu').hidden){quadro();buscaRk()}}).observe($('menu'),{attributes:true,attributeFilter:['hidden']});
 const tl=()=>$('tb').textContent=cfg.tr&&!cfg.tr.end?'Continuar torneio: '+['quartas','semifinal','final'][cfg.tr.r]:'Disputar torneio';tl();
 $('tb').onclick=()=>comNome(()=>{if(cfg.tr?.end)newTour();tour()});$('tn').onclick=()=>{newTour();tour()};$('tv').onclick=()=>{$('tour').hidden=true;$('menu').hidden=false;tl()};
 const sl=()=>{$('snd').textContent=cfg.snd?'Som':'Mudo';$('snd').setAttribute('aria-pressed',cfg.snd)};sl();$('snd').onclick=()=>{audio();cfg.snd=!cfg.snd;save();sl()};
@@ -644,7 +660,7 @@ function comeca(m,host,env){
     gear:Object.fromEntries(['pw','ct','sp','v','sv','sl'].map(k=>[k,num(g[k],.75,1.35,1)])),
     send(){const n=performance.now();if(!host||n-this.ult<32)return;this.ult=n;env(foto())},
     tick:gtick,saque(aim,pw){if(this.sq)return;this.sq=1;sv={aim,pw};env({k:'sq',aim,pw})},golpe(w){say(nota(w),.6,true);env({k:'gp',w})},
-    fim(){if(host)env({k:'fim'});const w=gm[0]>gm[1];if(host)avisa(w,m.av===0?'um amigo':NT.n+' (amigo)');const v=cfg.vs=cfg.vs||{},h=v[NT.n]=v[NT.n]||[0,0];h[w?0:1]++;save();if(w)cheer();$('hud').hidden=false;
+    fim(){if(host)env({k:'fim'});const w=gm[0]>gm[1];if(host)avisa(w,m.av===0?'um amigo':NT.n+' (amigo)');if(w&&(host||m.av!==0))soma(4);const v=cfg.vs=cfg.vs||{},h=v[NT.n]=v[NT.n]||[0,0];h[w?0:1]++;save();if(w)cheer();$('hud').hidden=false;
       panel(w?'Vitória!':'Derrota',`${gm[0]} a ${gm[1]} contra ${NT.n}. Maior troca: ${stats.best} golpes. No total entre vocês: ${h[0]} a ${h[1]}.`,'Revanche',()=>{if(host){env({k:'go'});novo()}else{env({k:'re'});$('end').querySelector('.go').textContent='Esperando '+NT.n+'...'}})},
     sair(){fora()}};
   if(!host){NT.qd0=cfg.qd;NT.len0=cfg.len;cfg.qd=num(m.qd,0,4)|0;cfg.len=m.len===6?6:3;size()}

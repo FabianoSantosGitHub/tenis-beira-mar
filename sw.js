@@ -1,5 +1,5 @@
 // Guarda o jogo no aparelho para abrir sem internet. A versao muda a cada pacote novo.
-const V='tenis-54a7a21a91',F=["./", "index.html", "arena.js?v=fe208d52", "manifest.webmanifest", "lib/lilita.woff2", "lib/nunito600.woff2", "lib/nunito800.woff2", "lib/peerjs.min.js", "lib/three.min.js", "icones/icone-180.png", "icones/icone-192.png", "icones/icone-512.png"];
+const V='tenis-32b25eec6a',F=["./", "index.html", "arena.js?v=fe208d52", "manifest.webmanifest", "lib/lilita.woff2", "lib/nunito600.woff2", "lib/nunito800.woff2", "lib/peerjs.min.js", "lib/three.min.js", "icones/icone-180.png", "icones/icone-192.png", "icones/icone-512.png"];
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('tenis-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
