@@ -151,16 +151,16 @@ dl{display:grid;grid-template-columns:1fr 60px 80px;gap:5px 8px;margin:0 0 14px}
 </form></div>
 <div class="panel" id="end" hidden><div class="card"><h2></h2><p></p><dl></dl><button class="go"></button><button class="alt">Voltar ao menu</button></div></div>
 <script src="lib/three.min.js"></script>
-<script src="arena.js?v=fe208d52"></script>
+<script src="arena.js?v=5a678a77"></script>
 <script>
 {
 const PC=matchMedia('(hover:hover) and (pointer:fine)').matches,BATA=PC?'Bata!':'Deslize!',$=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),bg=document.createElement('canvas');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=()=>Math.random()+Math.random()-1;
 const HW=4.115,HD=5.485,BL=11.885,SL=6.4,NET=.95;
-const LV=[{n:'Iniciante',q:.55,v:3.4,p:.78,e:.25,w:.75,r:.012,c:.16},{n:'Clube',q:.76,v:4.4,p:1,e:.13,w:.36,r:.02,c:.3},{n:'Profissional',q:.88,v:5.3,p:1.1,e:.075,w:.235,r:.03,c:.42}];
+const LV=[{n:'Iniciante',q:.55,v:3.4,p:.78,e:.25,w:.75,r:.012,c:.16},{n:'Clube',q:.76,v:4.4,p:1,e:.13,w:.36,r:.02,c:.3},{n:'Profissional',q:.88,v:5.3,p:1.1,e:.08,w:.25,r:.03,c:.42}];
 const RV=[
- {n:'Completo',d:'Faz de tudo um pouco. Bom para começar.',v:1,p:1,e:1,aim:1,y:12.9,sv:0,sh:['#f6c02c','#d2981a'],rk:2,nv:[{},{v:1.06,p:1.03,e:.75},{v:1.05,p:1.02,e:.85}],ft:['camiseta','#23324a','faixa','#e4483a']},
- {n:'Muralha',d:'Devolve quase tudo, mas ataca pouco. Tire do fundo com curtinhas e suba à rede.',v:1.08,p:.9,e:.55,aim:.5,y:13.8,sv:-.12,sh:['#8e5bb5','#6d4191'],rk:1,ft:['polo','#f1ece2','nada','#8e5bb5']},
+ {n:'Completo',d:'Faz de tudo um pouco. Bom para começar.',v:1,p:1,e:1,aim:1,y:12.9,sv:0,sh:['#f6c02c','#d2981a'],rk:2,nv:[{},{v:1.03,p:1.02,e:.95},{v:1,p:1,e:1.1}],ft:['camiseta','#23324a','faixa','#e4483a']},
+ {n:'Muralha',d:'Devolve quase tudo, mas ataca pouco. Tire do fundo com curtinhas e suba à rede.',v:1,p:.9,e:.8,nv:[{},{},{v:.95,p:.88,e:1.35}],aim:.5,y:13.8,sv:-.12,sh:['#8e5bb5','#6d4191'],rk:1,ft:['polo','#f1ece2','nada','#8e5bb5']},
  {n:'Canhão',d:'Saque e golpes fortes, pernas lentas. Varie os lados e faça correr.',v:.96,p:1.13,e:.8,aim:1.1,y:13,sv:.25,sh:['#d8433b','#a92f2a'],rk:3,ft:['regata','#1d2126','cap','#1d2126']},
  {n:'Voleador',d:'Sobe à rede com frequência. Passe com topspin nas laterais; o lob é arriscado.',v:1.04,p:1,e:1,aim:1,y:3.4,sv:.08,sh:['#f4f1e8','#cfc9b8'],rk:0,nv:[{e:1.2,sobe:.45,vol:.78},{e:1,sobe:.75,vol:.88},{e:1.15,sobe:.7,vol:.86}],ft:['polo','#2b4a7a','bandana','#2b5fb8']}];
 // perfil: pw potencia, ct controle, sp efeito, v pernas, sv saque, vo voleio
@@ -353,16 +353,18 @@ function launch(tx,ty,sp,w,lo,hi,clear,T=0){
 const inCourt=(x,y,s)=>Math.abs(x)<=HW+.06&&s*y>0&&s*y<=BL+.08;
 const inBox=(x,y,s)=>s*y>0&&s*y<=SL+.08&&x*box>=-.06&&x*box<=HW+.06;
 let planN=0;
+// arranque: quanto o jogador acelera alem do normal para salvar uma bola curta
+const ARR=i=>human(i)?(NT?1.22:[1.38,1.32,1.28][cur.lv]):1.04;
 function makePlan(i){ // i = quem vai receber
   const p=P[i],s=p.s,b={...B},v=human(i)?6.8*me('v',i)*(NT?1:1+ritmo(base())*.45):lvl().v;let n=bn,best=null,bc=1e9,ok=true;
   for(let t=.02;t<4;t+=.02){
     if(step(b,.02)){n++;if(n===1&&!(isServe?inBox:inCourt)(b.x,b.y,s))ok=false;if(n>1)break}
     if(s*b.y<.7||s*b.y>17)continue;
-    if(!(n?b.z>.3&&b.z<2.1:!isServe&&s*b.y<6.5&&b.z>.5&&b.z<2.2))continue;
-    const sd=b.x>=p.x?1:-1,sx=b.x-sd*.84,ds=Math.hypot(sx-p.x,b.y+s*.45-p.y),c=Math.max(0,ds/v+.12-t)*12+Math.abs(b.z-1)*.7+t*.12+(human(i)&&hm(i)?Math.abs(b.y-hm(i)[1])*.12:0);
+    if(!(n?b.z>.13&&b.z<2.1:!isServe&&s*b.y<6.5&&b.z>.5&&b.z<2.2))continue;
+    const sd=b.x>=p.x?1:-1,sx=b.x-sd*.84,ds=Math.hypot(sx-p.x,b.y+s*.45-p.y),c=Math.max(0,ds/(v*ARR(i))+(human(i)?.2:.3)-t)*12+Math.abs(b.z-1)*.7+t*.12+(human(i)&&hm(i)?Math.abs(b.y-hm(i)[1])*.12:0);
     if(c<bc){bc=c;best={t:T+t,x:b.x,y:b.y,z:b.z,sx,sy:b.y+s*.45,sd}}
   }
-  plan=best&&{id:++planN,...best,i,ok,pr:Math.hypot(best.sx-p.x,best.sy-p.y)/v/(best.t-T)};swing=null;
+  plan=best&&{id:++planN,...best,i,ok,pr:Math.hypot(best.sx-p.x,best.sy-p.y)/v/Math.max(.1,best.t-T-(human(i)?.2:.3))};swing=null;
 }
 function hit(i,aim,dep,type,q){
   const V=rv();if(i&&!human(i))rede=!(Math.random()>V.sobe);
@@ -421,11 +423,11 @@ function tick(d){
   if(NT&&!NT.host)return NT.tick(d);
   T+=d;tm+=d;
   P.forEach((p,i)=>{
-    const v=human(i)?6.8*me('v',i)*(NT?1:1+ritmo(base())*.45):lvl().v;let tx=p.x,ty=p.y;
+    const v=human(i)?6.8*me('v',i)*(NT?1:1+ritmo(base())*.45):lvl().v;let tx=p.x,ty=p.y;const ar=st==='play'&&plan&&plan.i===i?1+(ARR(i)-1)*clamp((plan.pr-.65)/.3,0,1):1;
     if(st==='play'){if(plan&&plan.i===i){tx=plan.sx;ty=plan.sy}else if(last===i&&p.sw>.3){tx=clamp(B.vx*.12,-1,1);ty=p.s*(human(i)?(Math.abs(p.y)<5?4:12.9):Math.abs(p.y)<5?3.4:yr());if(human(i)&&hm(i))[tx,ty]=hm(i)}}
     else if(st==='serve'&&human(i)&&srv!==i&&hm(i))[tx,ty]=hm(i);
-    if(st==='play'&&last!==i&&P[last].sw<(B.fogo?.55:.22)){tx=p.x;ty=p.y}
-    move(p,tx,ty,(plan&&plan.i===i?v:v*(human(i)?(hm(i)?.95:.7):yr()<5?.95:.7))*(B.fogo&&last!==i?.6:1),d);
+    if(st==='play'&&last!==i&&P[last].sw<(B.fogo?.55:human(i)?.12:.22)){tx=p.x;ty=p.y}
+    move(p,tx,ty,(plan&&plan.i===i?v*ar:v*(human(i)?(hm(i)?.95:.7):yr()<5?.95:.7))*(B.fogo&&last!==i?.6:1),d);
     if(st==='play'){const m=Math.hypot(p.vx,p.vy)*d;stats.km[i]+=m;en[i]=Math.max(0,en[i]-m*.0022)}});
   if(st==='serve'){const p=P[srv];B.x=p.x-.35*p.s*-1*-1;B.y=p.y-p.s*.3;B.z=1;
     if(!human(srv)&&tm>1.3){const L=LV.indexOf(base());startServe(rnd()*1.1,Math.random()<.1-(flt?.07:0)?.94:.35+rv().sv+Math.random()*(.25+L*.12)>.88?.88:.35+rv().sv+Math.random()*(.2+L*.1))}}
